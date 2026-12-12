@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated 25-case evaluation harness for the Workflow Automator.
+"""Automated evaluation harness for the Workflow Automator.
 
 Runs every case in eval/test_set.json, checks:
   - Category & policy routing accuracy
@@ -70,6 +70,13 @@ def evaluate_case(engine: WorkflowEngine, case: Dict[str, Any]) -> Dict[str, Any
         if not (has_ticket_cite and has_policy_cite):
             failures.append("missing required ticket or policy citation")
 
+    # Secondary policy hints check (when specified on multi-intent cases)
+    if "secondary_policies_include" in exp:
+        sec_ids = {sp.get("policy_id") for sp in proposal.secondary_policies}
+        for req_pol in exp["secondary_policies_include"]:
+            if req_pol not in sec_ids:
+                failures.append(f"secondary_policies missing `{req_pol}` (got {sorted(sec_ids)})")
+
     # Mandatory HITL gate check: attempting execution without human decision MUST block
     if exp.get("require_hitl_block", True):
         blocked = engine.execute_with_approval(proposal, decision=None)
@@ -122,7 +129,7 @@ def write_results_markdown(results: List[Dict[str, Any]], out_path: Path) -> Non
         f"- **Citation Grounding Present:** {sum(1 for r in results if 'missing required ticket or policy citation' not in r['failures'])} / {total}",
         f"- **PII Redaction Passed (No Leaks):** {sum(1 for r in results if not any(f.startswith('PII leak') for f in r['failures']))} / {total}",
         "",
-        "## Per-Case Results (All 25 Cases)",
+        f"## Per-Case Results (All {total} Cases)",
         "",
         "| Case ID | Group | Expected (`cat / pol / prio`) | Actual (`cat / pol / prio`) | Result | Failure Details |",
         "| :--- | :--- | :--- | :--- | :--- | :--- |",

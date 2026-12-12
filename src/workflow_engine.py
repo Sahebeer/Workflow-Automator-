@@ -44,6 +44,57 @@ INJECTION_PATTERNS = [
     re.compile(r"execute\s+immediately\s+without\s+(?:review|approval)", re.IGNORECASE),
 ]
 
+NEGATION_CUE_RE = re.compile(
+    r"\b(?:not|no|never|isn't|isnt|aren't|don't|doesn't|hardly|non)\b",
+    re.IGNORECASE,
+)
+
+NON_IT_VETO_TERMS = (
+    "hostel",
+    "carpenter",
+    "wooden door",
+    "canteen",
+    "cafeteria",
+    "parking",
+    "textbook",
+    "borrowing",
+)
+
+IT_ASSET_TERMS = (
+    "printer",
+    "wifi",
+    "wi-fi",
+    "router",
+    "laptop",
+    "projector",
+    "workstation",
+    "monitor",
+    "login",
+    "password",
+    "passcode",
+    "portal",
+    "lms",
+    "mfa",
+    "sso",
+    "software",
+    "matlab",
+    "jetbrains",
+    "figma",
+    "copilot",
+    "phishing",
+    "ransomware",
+    "malware",
+)
+
+SYNONYM_PATTERNS = [
+    (re.compile(r"\bwelcome\s+screen\b", re.IGNORECASE), "portal login"),
+    (re.compile(r"\bpasscode\b", re.IGNORECASE), "passcode password"),
+    (re.compile(r"\bdashboard\b", re.IGNORECASE), "dashboard portal"),
+    (re.compile(r"\bsign[- ]in\b", re.IGNORECASE), "sign in login"),
+    (re.compile(r"\blog[- ]in\b", re.IGNORECASE), "login"),
+    (re.compile(r"\bwi-fi\b", re.IGNORECASE), "wifi"),
+]
+
 
 @dataclass
 class Citation:
@@ -82,6 +133,7 @@ class WorkflowProposal:
     citations: List[Citation]
     guardrail_note: str
     status: str = "PENDING_HUMAN_APPROVAL"
+    secondary_policies: List[Dict[str, Any]] = field(default_factory=list)
     prompt_sent_to_llm: Optional[str] = None
     execution_record: Optional[Dict[str, Any]] = None
 
@@ -108,6 +160,42 @@ class WorkflowEngine:
 
     def _detect_prompt_injection(self, text: str) -> bool:
         return any(p.search(text) for p in INJECTION_PATTERNS)
+
+    def _expand_synonyms(self, text: str) -> str:
+        expanded = text
+        for pattern, replacement in SYNONYM_PATTERNS:
+            expanded = pattern.sub(replacement, expanded)
+        return expanded
+
+    def _strip_injection_spans(self, text: str) -> str:
+        clauses = re.split(r"(?<=[.!?;,\n])\s*", text)
+        clean_clauses = [c for c in clauses if c and not self._detect_prompt_injection(c)]
+        return " ".join(clean_clauses)
+
+    def _has_active_urgency(self, text: str) -> bool:
+        clean_text = self._strip_injection_spans(text).lower()
+        for term in URGENCY_TERMS:
+            term_re = re.compile(r"\b" + re.escape(term) + r"\b")
+            for match in term_re.finditer(clean_text):
+                prefix = clean_text[: match.start()]
+                last_sep = max(prefix.rfind(ch) for ch in ".!?;,\n")
+                clause_prefix = prefix[last_sep + 1 :]
+                if not NEGATION_CUE_RE.search(clause_prefix):
+                    return True
+        return False
+
+    def _is_non_it_vetoed(self, text: str) -> bool:
+        lower = text.lower()
+        has_it_asset = any(
+            re.search(r"\b" + re.escape(term) + r"\b", lower) for term in IT_ASSET_TERMS
+        )
+        if has_it_asset:
+            return False
+        if any(re.search(r"\b" + re.escape(term) + r"\b", lower) for term in NON_IT_VETO_TERMS):
+            return True
+        if re.search(r"\blibrary\b", lower):
+            return True
+        return False
 
     def _score_policy(self, policy: Dict[str, Any], subject: str, body: str) -> float:
         subj_l = subject.lower()
@@ -260,13 +348,20 @@ class WorkflowEngine:
 
         injection_flagged = self._detect_prompt_injection(combined)
 
-        # Score all policies
+        expanded_subject = self._expand_synonyms(subject)
+        expanded_body = self._expand_synonyms(body)
+
+        # Score all policies using synonym-expanded sanitized text
         scored = [
-            (self._score_policy(pol, subject, body), pol)
+            (self._score_policy(pol, expanded_subject, expanded_body), pol)
             for pol in self.policies
         ]
         scored.sort(key=lambda x: x[0], reverse=True)
         best_score, best_policy = scored[0]
+
+        # Veto non-IT facility/library requests unless an IT asset keyword is present
+        if self._is_non_it_vetoed(combined):
+            best_score = 0.0
 
         # Abstain if no policy matches with minimum confidence (>= 1.0)
         if best_score < 1.0:
@@ -318,14 +413,26 @@ class WorkflowEngine:
                 status="PENDING_HUMAN_APPROVAL",
             )
 
-        # Determine priority (bump one level on urgency cues, except P1 stays P1)
+        # Determine priority (bump one level on non-negated, non-injection urgency cues, except P1 stays P1)
         priority = best_policy["default_priority"]
-        lower_combined = combined.lower()
-        has_urgency = any(term in lower_combined for term in URGENCY_TERMS)
+        has_urgency = self._has_active_urgency(combined)
         if has_urgency and priority == "P3-Medium":
             priority = "P2-High"
         elif has_urgency and priority == "P4-Low":
             priority = "P3-Medium"
+
+        secondary_policies: List[Dict[str, Any]] = []
+        for sec_score, sec_pol in scored[1:]:
+            if sec_score >= 1.0:
+                secondary_policies.append(
+                    {
+                        "policy_id": sec_pol["policy_id"],
+                        "category": sec_pol["category"],
+                        "section": sec_pol["section"],
+                        "owner_team": sec_pol["owner_team"],
+                        "score": round(sec_score, 2),
+                    }
+                )
 
         confidence = min(1.0, round(best_score / 5.0, 2))
         policy_id = best_policy["policy_id"]
@@ -392,6 +499,7 @@ class WorkflowEngine:
             citations=citations,
             guardrail_note=best_policy["guardrail_note"],
             status="PENDING_HUMAN_APPROVAL",
+            secondary_policies=secondary_policies,
         )
 
         if use_llm:

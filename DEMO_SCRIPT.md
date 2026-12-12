@@ -14,7 +14,12 @@
 ## 0:25–1:25 — Live Walkthrough of the Working App (60 seconds)
 *(Terminal open in `workflow_automator/`)*
 
-1. **Run the interactive CLI on a ticket with PII:**
+1. **Preview the read-only queue summary first (`--summary-queue`):**
+   ```bash
+   python3 src/app.py --summary-queue
+   ```
+   - "This gives an operations lead an instant triage table—category, policy, priority, PII counts, and secondary multi-intent policy hints—with zero actions executed."
+2. **Run the interactive CLI on a ticket with PII:**
    ```bash
    python3 src/app.py --ticket-id TKT-1001
    ```
@@ -32,9 +37,9 @@
 
 ---
 
-## 1:25–2:00 — Honest 25-Case Evaluation & Failure Case (35 seconds)
+## 1:25–2:00 — Honest 27-Case Evaluation & Failure Case (35 seconds)
 *(Run `python3 eval/run_eval.py` and open `eval/results.md`)*
 
-> "To measure quality honestly, I built a 25-case automated test suite covering all 6 policies, PII leaks, urgency rules, out-of-scope requests, and prompt-injection attacks.  
-> It passes **20 out of 25 cases (80%)**, with **100% pass rate on the human approval gate and source citations**.  
-> Just as importantly, I logged the **5 real failures**: for example, in `EVAL-09`, a ticket saying *'this is not urgent at all'* still triggered an urgency bump because keyword matching misses negation; and in `EVAL-11`, an unprefixed name (*'led by Vikram Mehta'*) slipped past regex rules—showing exactly where a production version would add an NER model and semantic classifier."
+> "To measure quality honestly, I expanded our automated suite to **27 cases** covering all 6 policies, PII leaks, negation-aware urgency, out-of-scope abstention, multi-intent secondary policies, and prompt-injection isolation.  
+> On `feat/out-of-the-box`, it passes **25 out of 27 cases (92.6%)**, up from 20/25 (80%) on `main`, with **100% pass rate on the human approval gate and source citations** and all 5 baseline edge-case failures fixed (`EVAL-09`, `EVAL-11`, `EVAL-16`, `EVAL-20`, `EVAL-24`).  
+> Just as importantly, I kept **2 harder boundary failures** logged honestly: in `EVAL-26`, an obfuscated email (`'sneha dot patil at example dot edu'`) and lone first name slip past local rules; and in `EVAL-27`, a broken physical campus entrance turnstile matches `'broken'` in IT hardware (`POL-002`)—showing clearly where production NER and semantic scope classification add value."

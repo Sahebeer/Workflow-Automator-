@@ -41,6 +41,11 @@ def print_proposal(p: WorkflowProposal) -> None:
     print(f"Category          : {p.category} (confidence: {p.confidence})")
     print(f"Priority / SLA    : {p.priority} | {p.sla_hours}h | Owner: {p.owner_team}")
     print(f"Policy Citation   : {p.policy_id} - {p.policy_section}")
+    if p.secondary_policies:
+        sec_str = ", ".join(
+            f"{sp['policy_id']} ({sp['category']})" for sp in p.secondary_policies
+        )
+        print(f"Secondary Intents : {sec_str} [review multi-intent routing]")
     print(f"Guardrail Note    : {p.guardrail_note}")
     print("\nDraft Reply (NOT SENT YET):")
     print(f"  {p.draft_reply}")
@@ -53,6 +58,29 @@ def print_proposal(p: WorkflowProposal) -> None:
     print("=" * 72)
 
 
+def print_summary_queue(proposals: List[WorkflowProposal]) -> None:
+    print("\n" + "=" * 98)
+    print(
+        f"{'Ticket ID':<10} | {'Category':<18} | {'Policy':<8} | {'Priority':<11} | "
+        f"{'PII':<5} | {'Secondary':<16} | {'Flags / Status'}"
+    )
+    print("-" * 98)
+    for p in proposals:
+        sec = ",".join(sp["policy_id"] for sp in p.secondary_policies) or "-"
+        flags: List[str] = []
+        if p.abstained:
+            flags.append("ABSTAINED")
+        if p.prompt_injection_flagged:
+            flags.append("INJECTION")
+        flags.append(p.status)
+        print(
+            f"{p.ticket_id:<10} | {p.category:<18} | {p.policy_id:<8} | {p.priority:<11} | "
+            f"{len(p.pii_redactions):<5} | {sec:<16} | {', '.join(flags)}"
+        )
+    print("=" * 98)
+    print("[SUMMARY-QUEUE] Dry-run triage view only. Zero actions executed (HITL approval required).")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Workflow Automator with PII Guard & HITL Approval")
     parser.add_argument("--tickets", type=Path, default=DEFAULT_TICKETS, help="Path to tickets JSON")
@@ -60,6 +88,11 @@ def main() -> None:
     parser.add_argument("--outbox", type=Path, default=DEFAULT_OUTBOX, help="Path to audit outbox JSONL")
     parser.add_argument("--ticket-id", type=str, default=None, help="Process only one ticket ID")
     parser.add_argument("--dry-run", action="store_true", help="Show drafts only; never execute")
+    parser.add_argument(
+        "--summary-queue",
+        action="store_true",
+        help="Show a dry-run triage summary table for all loaded tickets and exit (zero execution)",
+    )
     parser.add_argument(
         "--use-llm",
         action="store_true",
@@ -82,6 +115,12 @@ def main() -> None:
         if not tickets:
             print(f"No ticket found with ID {args.ticket_id}")
             return
+
+    if args.summary_queue:
+        print(f"Loaded {len(tickets)} ticket(s). Mode: SUMMARY-QUEUE (dry-run, no execution)")
+        proposals = [engine.triage(raw_ticket, use_llm=args.use_llm) for raw_ticket in tickets]
+        print_summary_queue(proposals)
+        return
 
     print(f"Loaded {len(tickets)} ticket(s). Mode: {'DRY-RUN (no execution)' if args.dry_run else 'INTERACTIVE HITL APPROVAL'}")
 

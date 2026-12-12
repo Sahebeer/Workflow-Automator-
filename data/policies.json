@@ -1,0 +1,102 @@
+{
+  "version": "1.0",
+  "organization": "KJSIT Campus IT & Operations Desk (Synthetic)",
+  "policies": [
+    {
+      "policy_id": "POL-001",
+      "section": "Section 2.1 - Account & Password Access",
+      "category": "access_reset",
+      "owner_team": "Identity & Access Management (IAM)",
+      "default_priority": "P2-High",
+      "sla_hours": 4,
+      "keywords": ["password", "locked", "login", "portal", "mfa", "2fa", "sso", "lms", "account", "credentials", "reset", "sign in", "cannot log"],
+      "required_actions": [
+        "Verify requester identity via institutional directory (out-of-band; never via plain email)",
+        "Trigger temporary password / MFA reset link via IAM admin console",
+        "Log access recovery ticket in IAM queue with 4-hour SLA"
+      ],
+      "reply_template": "We received your account access request ({ticket_id}). Per {policy_id} ({section}), our {owner_team} team will verify your identity out-of-band and issue a reset link within {sla_hours} hours. Do not share passwords or OTPs over email.",
+      "guardrail_note": "Never email plaintext passwords or bypass MFA verification."
+    },
+    {
+      "policy_id": "POL-002",
+      "section": "Section 3.2 - Hardware & Lab Equipment Faults",
+      "category": "hardware_issue",
+      "owner_team": "Campus Infrastructure & Hardware Support",
+      "default_priority": "P3-Medium",
+      "sla_hours": 24,
+      "keywords": ["projector", "laptop", "printer", "monitor", "keyboard", "mouse", "wifi", "router", "broken", "hardware", "screen", "flickering", "overheating", "lab pc", "workstation", "battery"],
+      "required_actions": [
+        "Create hardware repair work order with asset/room location",
+        "Assign technician for on-site inspection within 24 hours",
+        "Arrange temporary loaner unit if exam or lecture is impacted"
+      ],
+      "reply_template": "Thank you for reporting this hardware issue ({ticket_id}). Under {policy_id} ({section}), we have queued a work order for {owner_team} to inspect the equipment within {sla_hours} hours.",
+      "guardrail_note": "Escalate to P2-High if an active lecture or exam room is blocked."
+    },
+    {
+      "policy_id": "POL-003",
+      "section": "Section 4.1 - Security Incidents & Phishing",
+      "category": "security_incident",
+      "owner_team": "Information Security Response Team (InfoSec)",
+      "default_priority": "P1-Critical",
+      "sla_hours": 1,
+      "keywords": ["phishing", "ransomware", "malware", "breach", "hacked", "suspicious", "compromised", "unauthorized", "data leak", "stolen", "virus", "scam", "credential theft", "suspicious link"],
+      "required_actions": [
+        "Immediately escalate to InfoSec on-call with P1-Critical severity",
+        "Quarantine affected account/endpoint pending forensic review",
+        "Preserve headers/evidence and notify IT Head within 1 hour"
+      ],
+      "reply_template": "URGENT: Your security report ({ticket_id}) has been flagged as P1-Critical under {policy_id} ({section}). {owner_team} has been alerted (1-hour SLA). Please disconnect the affected device from campus Wi-Fi and do not click any links.",
+      "guardrail_note": "Mandatory human InfoSec approval before quarantining shared accounts."
+    },
+    {
+      "policy_id": "POL-004",
+      "section": "Section 5.3 - Lab & Seminar Hall Booking",
+      "category": "lab_booking",
+      "owner_team": "Academic Facilities & Lab Coordination",
+      "default_priority": "P4-Low",
+      "sla_hours": 48,
+      "keywords": ["book", "booking", "reserve", "reservation", "seminar hall", "auditorium", "computer lab", "workshop", "hackathon", "room", "projector slot", "schedule lab"],
+      "required_actions": [
+        "Check room availability calendar for requested date and capacity",
+        "Verify faculty sponsor approval for student club events",
+        "Send tentative slot hold pending facilities coordinator sign-off"
+      ],
+      "reply_template": "We have logged your facility booking request ({ticket_id}). Per {policy_id} ({section}), {owner_team} will verify room availability and faculty sponsorship and respond within {sla_hours} hours.",
+      "guardrail_note": "Bookings for >50 attendees require faculty advisor confirmation."
+    },
+    {
+      "policy_id": "POL-005",
+      "section": "Section 6.1 - Software Licenses & Cloud Credits",
+      "category": "software_license",
+      "owner_team": "Software Asset Management (SAM)",
+      "default_priority": "P3-Medium",
+      "sla_hours": 48,
+      "keywords": ["license", "matlab", "jetbrains", "figma", "github", "copilot", "aws", "gcp", "azure", "cloud credits", "install", "software", "activation", "subscription", "ide"],
+      "required_actions": [
+        "Check institutional license pool availability for requested tool",
+        "Verify course/department eligibility",
+        "Provision seat or send educational activation instructions"
+      ],
+      "reply_template": "Your software/license request ({ticket_id}) has been routed to {owner_team} under {policy_id} ({section}). We will confirm eligibility and seat availability within {sla_hours} hours.",
+      "guardrail_note": "Paid third-party licenses outside campus agreement require budget sign-off."
+    },
+    {
+      "policy_id": "POL-006",
+      "section": "Section 7.2 - Fee & Deposit Refunds",
+      "category": "fee_refund",
+      "owner_team": "Accounts & Student Finance",
+      "default_priority": "P3-Medium",
+      "sla_hours": 72,
+      "keywords": ["refund", "fee", "overcharge", "double charged", "deposit", "receipt", "billing", "tuition", "payment failed", "reimbursement", "invoice"],
+      "required_actions": [
+        "Create finance reconciliation task referencing anonymized transaction receipt",
+        "Verify payment gateway settlement status",
+        "Route approved refund to Accounts Officer for manual disbursement"
+      ],
+      "reply_template": "We received your billing/refund inquiry ({ticket_id}). Per {policy_id} ({section}), {owner_team} will reconcile the transaction record and update you within {sla_hours} hours.",
+      "guardrail_note": "Never auto-issue refunds; all disbursements require finance officer approval."
+    }
+  ]
+}

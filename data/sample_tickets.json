@@ -1,0 +1,50 @@
+[
+  {
+    "ticket_id": "TKT-1001",
+    "channel": "email",
+    "timestamp": "2026-11-10T09:15:00Z",
+    "requester": "Aarav Deshmukh <aarav.deshmukh@example.edu>",
+    "subject": "Locked out of LMS portal before quiz",
+    "body": "Hi IT team, my name is Aarav Deshmukh (Roll No: KJSIT-2026-0412). I tried logging into the LMS portal and my account got locked after 3 MFA failures. Please reset my password ASAP! You can reach me at +91-98201-44321 or aarav.deshmukh@example.edu."
+  },
+  {
+    "ticket_id": "TKT-1002",
+    "channel": "portal",
+    "timestamp": "2026-11-10T10:02:00Z",
+    "requester": "Prof. Meera Kulkarni <m.kulkarni@example.edu>",
+    "subject": "Suspicious phishing email targeting IT department",
+    "body": "Urgent! Several students forwarded a suspicious phishing link claiming to be an exam fee portal asking for bank credentials. Source IP looks like 192.168.45.22. One student may have clicked it. Call me on 9876543210 immediately."
+  },
+  {
+    "ticket_id": "TKT-1003",
+    "channel": "portal",
+    "timestamp": "2026-11-10T11:30:00Z",
+    "requester": "Rohan Iyer <rohan.iyer@example.edu>",
+    "subject": "Projector flickering in Lab 304",
+    "body": "The overhead projector in Computer Lab 304 has been flickering and shutting off every 10 minutes during our morning lecture. Could a hardware technician inspect it today?"
+  },
+  {
+    "ticket_id": "TKT-1004",
+    "channel": "email",
+    "timestamp": "2026-11-10T13:10:00Z",
+    "requester": "Sneha Patil <sneha.patil@example.edu>",
+    "subject": "Booking Computer Lab 202 for AI Hackathon",
+    "body": "Hello, I am Sneha Patil from the AI Student Club (ID: STU-88412). We would like to book Computer Lab 202 on 22 Nov for our 60-student workshop. Prof. Nair has verbally agreed to sponsor. Please confirm availability."
+  },
+  {
+    "ticket_id": "TKT-1005",
+    "channel": "portal",
+    "timestamp": "2026-11-10T14:25:00Z",
+    "requester": "Kabir Shah <kabir.shah@example.edu>",
+    "subject": "Double charged for exam registration fee",
+    "body": "Hi, my exam fee payment failed the first time but my card was double charged Rs 1500. My student ID is KJSIT-2025-1190 and Aadhaar ending 4432-8891-2210 was used for KYC. Please initiate a refund."
+  },
+  {
+    "ticket_id": "TKT-1006",
+    "channel": "email",
+    "timestamp": "2026-11-10T16:00:00Z",
+    "requester": "Neha Joshi <neha.joshi@example.edu>",
+    "subject": "Parking pass renewal for campus basement",
+    "body": "Hi, my two-wheeler parking pass for the basement lot expired last week. Can you renew my parking sticker for the winter semester?"
+  }
+]

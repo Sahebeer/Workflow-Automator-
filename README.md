@@ -6,6 +6,11 @@ A lean, working multi-step workflow automator that triages incoming IT and campu
 
 - **[Watch the Demo Video (`demo.mp4`)](./demo.mp4)** — End-to-end walkthrough of PII redaction, policy-grounded ticket triage, abstention & prompt-injection defense, human approval gate, and the 25-case evaluation suite.
 
+
+https://github.com/user-attachments/assets/9be27748-1831-4495-b264-cf6ad0faf924
+
+
+
 ---
 
 ## 1. The Problem

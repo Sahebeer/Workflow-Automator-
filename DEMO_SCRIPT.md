@@ -6,6 +6,10 @@
 ---
 
 ## 0:00–0:25 — The Problem (25 seconds)
+```bash
+cd /Users/sahebjotsb/Documents/intern_exercises/workflow_automator && clear
+grep -A 8 "TKT-1001" data/sample_tickets.json
+```
 > "Campus IT desks get flooded with repetitive tickets—locked accounts, broken lab projectors, phishing reports, fee refund queries. You want AI to speed up triage, but you can't just wire an AI directly to email: tickets contain student phone numbers and IDs, AI can make up policy promises, and you never want a bot auto-sending replies or issuing refunds without a human checking first.  
 > So I built a lean **Workflow Automator** that redacts personal data first, drafts policy-cited replies and tasks, and stops at a mandatory human approval gate."
 
@@ -33,7 +37,10 @@
 ---
 
 ## 1:25–2:00 — Honest 25-Case Evaluation & Failure Case (35 seconds)
-*(Run `python3 eval/run_eval.py` and open `eval/results.md`)*
+```bash
+python3 eval/run_eval.py
+head -n 50 eval/results.md
+```
 
 > "To measure quality honestly, I built a 25-case automated test suite covering all 6 policies, PII leaks, urgency rules, out-of-scope requests, and prompt-injection attacks.  
 > It passes **20 out of 25 cases (80%)**, with **100% pass rate on the human approval gate and source citations**.  

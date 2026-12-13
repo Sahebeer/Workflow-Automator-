@@ -2,6 +2,10 @@
 
 A lean, working multi-step workflow automator that triages incoming IT and campus support tickets into policy-grounded draft replies, structured follow-up tasks, and auditable actions—with **PII redaction**, **explicit source citations**, and a **mandatory human approval gate** before anything is sent or executed.
 
+## Demo Video
+
+- **[Watch the Demo Video (`demo.mp4`)](./demo.mp4)** — End-to-end walkthrough of PII redaction, policy-grounded ticket triage, abstention & prompt-injection defense, human approval gate, and the 25-case evaluation suite.
+
 ---
 
 ## 1. The Problem
